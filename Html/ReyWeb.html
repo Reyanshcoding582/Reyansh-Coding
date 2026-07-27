@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gojo Clicking Simulator</title>
+    <style>
+        :root {
+            --primary: #6f42c1;
+            --secondary: #00d2ff;
+            --dark: #0f0c1b;
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, #1a103c 100%);
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: #fff;
+            text-shadow: 0 0 10px var(--primary), 0 0 20px var(--secondary);
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #aaa;
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* Main Clicking Section */
+        .clicker-section {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--secondary);
+            text-shadow: 0 0 8px rgba(0, 210, 255, 0.5);
+        }
+
+        .stats-sub {
+            font-size: 1rem;
+            color: #bbb;
+            margin-bottom: 25px;
+        }
+
+        .gojo-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            position: relative;
+            transition: transform 0.05s ease;
+            border-radius: 50%;
+            padding: 10px;
+        }
+
+        .gojo-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--secondary) 0%, transparent 70%);
+            opacity: 0.3;
+            z-index: -1;
+            transform: scale(1.2);
+            animation: pulse 2s infinite alternate;
+        }
+
+        .gojo-img {
+            width: 220px;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid var(--primary);
+            box-shadow: 0 0 25px var(--primary);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .gojo-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Upgrades & Shop Section */
+        .shop-section {
+            flex: 1;
+            min-width: 320px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .shop-title {
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+            color: #fff;
+        }
+
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .shop-item:hover {
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .item-desc {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-top: 2px;
+        }
+
+        .buy-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            min-width: 100px;
+        }
+
+        .buy-btn:hover {
+            background: #5a32a3;
+        }
+
+        .buy-btn:disabled {
+            background: #444;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        /* Floating numbers animation */
+        .floating-num {
+            position: absolute;
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.5rem;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+            text-shadow: 0 0 5px #000;
+            z-index: 10;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-100px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1.1); opacity: 0.2; }
+            100% { transform: scale(1.3); opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>REYANSH GOJO CLICKER</h1>
+    <p class="subtitle">Unleash Cursed Energy to expand your domain!</p>
+
+    <div class="game-container">
+        <!-- Main Game Panel -->
+        <div class="clicker-section">
+            <div class="score-display" id="score">0 Cursed Energy</div>
+            <div class="stats-sub" id="cps-display">0 energy / second</div>
+            
+            <button class="gojo-btn" id="clickBtn" onclick="clickGojo(event)">
+                <img class="gojo-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjKbR-tuFq-B6dAYPhmwaHefSC6P_K8vzudqRo1OFHzjgqufgOfbKEzjFT&s=10" alt="Gojo Satoru">
+            </button>
+        </div>
+
+        <!-- Shop Panel -->
+        <div class="shop-section">
+            <h2 class="shop-title">Jujutsu Upgrades</h2>
+            
+            <!-- Upgrade 1 -->
+            <div class="shop-item">
+                <div class="item-info">
+                    <span class="item-name">Infused Clicks (<span id="up1-count">0</span>)</span>
+                    <span class="item-desc">+1 Energy per manual click</span>
+                </div>
+                <button class="buy-btn" id="up1-btn" onclick="buyUpgrade('click')">Cost: 15</button>
+            </div>
+
+            <!-- Upgrade 2 -->
+            <div class="shop-item">
+                <div class="item-info">
+                    <span class="item-name">Cursed Corpse (<span id="up2-count">0</span>)</span>
+                    <span class="item-desc">+1 Auto-energy per second</span>
+                </div>
+                <button class="buy-btn" id="up2-btn" onclick="buyUpgrade('corpse')">Cost: 100</button>
+            </div>
+
+            <!-- Upgrade 3 -->
+            <div class="shop-item">
+                <div class="item-info">
+                    <span class="item-name">Black Flash (<span id="up3-count">0</span>)</span>
+                    <span class="item-desc">+8 Auto-energy per second</span>
+                </div>
+                <button class="buy-btn" id="up3-btn" onclick="buyUpgrade('blackflash')">Cost: 500</button>
+            </div>
+
+            <!-- Upgrade 4 -->
+            <div class="shop-item">
+                <div class="item-info">
+                    <span class="item-name">Hollow Purple (<span id="up4-count">0</span>)</span>
+                    <span class="item-desc">+50 Auto-energy per second</span>
+                </div>
+                <button class="buy-btn" id="up4-btn" onclick="buyUpgrade('purple')">Cost: 3000</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State Variables
+        let score = 0;
+        let energyPerClick = 1;
+        let energyPerSecond = 0;
+
+        // Upgrade Configurations
+        const upgrades = {
+            click: { count: 0, baseCost: 15, costMultiplier: 1.15 },
+            corpse: { count: 0, baseCost: 100, costMultiplier: 1.15, cps: 1 },
+            blackflash: { count: 0, baseCost: 500, costMultiplier: 1.15, cps: 8 },
+            purple: { count: 0, baseCost: 3000, costMultiplier: 1.2, cps: 50 }
+        };
+
+        // Core Click Function
+        function clickGojo(event) {
+            score += energyPerClick;
+            updateUI();
+            createFloatingNumber(event, `+${energyPerClick}`);
+        }
+
+        // Purchasing Logic
+        function buyUpgrade(type) {
+            let upgrade = upgrades[type];
+            let currentCost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, upgrade.count));
+
+            if (score >= currentCost) {
+                score -= currentCost;
+                upgrade.count++;
+                
+                if (type === 'click') {
+                    energyPerClick += 1;
+                } else {
+                    energyPerSecond += upgrade.cps;
+                }
+                
+                updateUI();
+            }
+        }
+
+        // UI Refresh Logic
+                // UI Refresh Logic
+        function updateUI() {
+            document.getElementById('score').textContent =
+                `${Math.floor(score)} Cursed Energy`;
+            document.getElementById('cps-display').textContent =
+                `${energyPerSecond} energy / second`;
+
+            const idMap = {
+                click: "up1",
+                corpse: "up2",
+                blackflash: "up3",
+                purple: "up4"
+            };
+
+            for (const type in upgrades) {
+                const upgrade = upgrades[type];
+                const currentCost = Math.floor(
+                    upgrade.baseCost *
+                    Math.pow(upgrade.costMultiplier, upgrade.count)
+                );
+
+                document.getElementById(`${idMap[type]}-count`).textContent =
+                    upgrade.count;
+
+                const btn = document.getElementById(`${idMap[type]}-btn`);
+                btn.textContent = `Cost: ${currentCost}`;
+                btn.disabled = score < currentCost;
+            }
+        }
+
+        // Floating Hit Text Animation Effect
+        function createFloatingNumber(event, text) {
+            const num = document.createElement("div");
+            num.className = "floating-num";
+            num.textContent = text;
+
+            num.style.left = `${event.clientX - 10}px`;
+            num.style.top = `${event.clientY - 20}px`;
+
+            document.body.appendChild(num);
+
+            setTimeout(() => {
+                num.remove();
+            }, 800);
+        }
+
+        // Passive income loop
+        setInterval(() => {
+            if (energyPerSecond > 0) {
+                score += energyPerSecond / 10;
+                updateUI();
+            }
+        }, 100);
+
+        // Initial UI setup
+        updateUI();
+    </script>
+</body>
+</html>
